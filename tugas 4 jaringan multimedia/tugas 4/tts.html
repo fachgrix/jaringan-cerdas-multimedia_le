@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TTS Generator & Flashcard Suara</title>
+    <!-- Framework CSS Ringan untuk Tampilan Multimedia -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    <style>
+        body { padding: 20px; max-width: 800px; margin: auto; }
+        .audio-card { background: #18222f; padding: 20px; border-radius: 10px; margin-top: 20px; text-align: center; }
+        .flashcard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .flashcard-btn { background-color: #2b3a4e; border: 1px solid #4a5d78; text-align: left; font-size: 0.9em; }
+        .flashcard-btn:hover { background-color: #3b4d67; }
+        .controls-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        .action-row { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+        .action-row button { width: auto; margin: 0; }
+        @media (max-width: 600px) {
+            .flashcard-grid, .controls-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<main class="container">
+    <h2>🔊 Flashcard & Generator Suara AI (TTS)</h2>
+    <p>Aplikasi web multimedia sederhana untuk mengubah teks menjadi narasi suara langsung di peramban (Web Speech API).</p>
+
+    <!-- Bagian 1: Flashcard Suara Interaktif -->
+    <h3>1. Pilih Preset Flashcard</h3>
+    <div class="flashcard-grid" id="flashcard-grid"></div>
+
+    <hr>
+
+    <!-- Bagian 2: Form Input Teks Bebas -->
+    <h3>2. Atau Masukkan Teks Bebas</h3>
+    <form id="tts-form">
+        <label for="custom_text">Teks yang ingin diubah menjadi suara:</label>
+        <textarea name="custom_text" id="custom_text" rows="3" placeholder="Ketik kalimat di sini..."></textarea>
+
+        <div class="controls-row">
+            <label for="rate">
+                Kecepatan (<span id="rate-val">1.0</span>x)
+                <input type="range" id="rate" min="0.6" max="1.6" step="0.1" value="1">
+            </label>
+            <label for="pitch">
+                Intonasi (<span id="pitch-val">1.0</span>)
+                <input type="range" id="pitch" min="0.5" max="1.6" step="0.1" value="1">
+            </label>
+        </div>
+
+        <button type="submit">Mulai 📣</button>
+    </form>
+
+    <!-- Bagian 3: Status & Kontrol Pemutar Suara -->
+    <div class="audio-card" id="audio-card" hidden>
+        <p><strong id="status-msg"></strong></p>
+        <p><i id="spoken-text"></i></p>
+        <div class="action-row">
+            <button type="button" id="replay-btn">Putar Ulang 🔁</button>
+            <button type="button" id="stop-btn" class="secondary">Berhenti ⏹</button>
+        </div>
+    </div>
+</main>
+
+<script>
+    const flashcards = [
+        "Fachry Gribaldi orang paling ganteng di prodi Teknologi Rekayasa Multimedia no debat!",
+        "Fachry Gribaldi orang paling ganteng di Kelas Rj23D no debat!",
+        "Gri orang paling keren di Polimedia!.",
+        "Gri orang plaing keren di Dunia!."
+    ];
+
+    const flashcardGrid = document.getElementById('flashcard-grid');
+    const ttsForm = document.getElementById('tts-form');
+    const customText = document.getElementById('custom_text');
+    const rateInput = document.getElementById('rate');
+    const pitchInput = document.getElementById('pitch');
+    const rateVal = document.getElementById('rate-val');
+    const pitchVal = document.getElementById('pitch-val');
+    const audioCard = document.getElementById('audio-card');
+    const statusMsg = document.getElementById('status-msg');
+    const spokenText = document.getElementById('spoken-text');
+    const replayBtn = document.getElementById('replay-btn');
+    const stopBtn = document.getElementById('stop-btn');
+
+    let lastText = "";
+    let cachedVoices = [];
+
+    function loadVoices() {
+        if ('speechSynthesis' in window) {
+            cachedVoices = window.speechSynthesis.getVoices();
+        }
+    }
+
+    if ('speechSynthesis' in window) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function escapeHTML(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    // Render preset flashcard
+    flashcardGrid.innerHTML = flashcards
+        .map((card, index) => `
+            <button type="button" class="flashcard-btn" data-index="${index}">
+                <strong>Kartu #${index + 1}:</strong><br>
+                "${escapeHTML(card)}"
+            </button>
+        `)
+        .join('');
+
+    function speakText(text) {
+        const cleaned = text.trim();
+        audioCard.hidden = false;
+
+        if (!cleaned) {
+            statusMsg.textContent = "Silakan masukkan teks atau pilih salah satu Flashcard terlebih dahulu.";
+            spokenText.textContent = "";
+            return;
+        }
+
+        if (!('speechSynthesis' in window)) {
+            statusMsg.textContent = "Browser Anda tidak mendukung Web Speech API.";
+            spokenText.textContent = `"${cleaned}"`;
+            return;
+        }
+
+        lastText = cleaned;
+        customText.value = cleaned;
+
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(cleaned);
+        utterance.lang = 'id-ID';
+        utterance.rate = parseFloat(rateInput.value);
+        utterance.pitch = parseFloat(pitchInput.value);
+
+        const idVoice = cachedVoices.find((v) => v.lang.toLowerCase().startsWith('id'));
+        if (idVoice) {
+            utterance.voice = idVoice;
+        }
+
+        statusMsg.textContent = "Audio berhasil disintesis dan sedang diputar!";
+        spokenText.textContent = `"${cleaned}"`;
+
+        utterance.onend = () => {
+            statusMsg.textContent = "Selesai diputar. Klik Putar Ulang jika ingin mendengarkan lagi.";
+        };
+
+        utterance.onerror = () => {
+            statusMsg.textContent = "Pemutaran suara dihentikan atau tidak tersedia di perangkat ini.";
+        };
+
+        window.speechSynthesis.speak(utterance);
+    }
+
+    flashcardGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.flashcard-btn');
+        if (!btn) return;
+        const idx = Number(btn.dataset.index);
+        speakText(flashcards[idx]);
+    });
+
+    ttsForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        speakText(customText.value);
+    });
+
+    replayBtn.addEventListener('click', () => {
+        if (lastText) speakText(lastText);
+    });
+
+    stopBtn.addEventListener('click', () => {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            statusMsg.textContent = "Pemutaran suara dihentikan.";
+        }
+    });
+
+    rateInput.addEventListener('input', () => {
+        rateVal.textContent = parseFloat(rateInput.value).toFixed(1);
+    });
+
+    pitchInput.addEventListener('input', () => {
+        pitchVal.textContent = parseFloat(pitchInput.value).toFixed(1);
+    });
+</script>
+
+</body>
+</html>

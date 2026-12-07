@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#171018">
+    <title>GRI SCANNER | AI Network & Server</title>
+    <style>
+        :root {
+            --bg: #171018;
+            --panel: rgba(43, 30, 49, .90);
+            --panel2: #302237;
+            --line: rgba(255, 232, 207, .18);
+            --text: #fff5e7;
+            --muted: #bcaab7;
+            --cyan: #f5bc63;
+            --purple: #b982d1;
+            --green: #99d39a;
+            --pink: #e88a92;
+            --light: #f5e2bf;
+            --dark: #856477;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 28px 16px;
+            color: var(--text);
+            background:
+                radial-gradient(ellipse at 8% 0%, rgba(168, 81, 110, .30), transparent 42%),
+                radial-gradient(ellipse at 100% 75%, rgba(240, 171, 88, .18), transparent 38%),
+                var(--bg);
+            font-family: Aptos, "Segoe UI", system-ui, sans-serif;
+        }
+
+        button, input { font: inherit; }
+        button { -webkit-tap-highlight-color: transparent; }
+
+        .app { max-width: 1120px; margin: 0 auto; }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .brand { display: flex; align-items: center; gap: 13px; }
+
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            flex: 0 0 53px;
+            width: 53px;
+            height: 53px;
+            border: 1px solid rgba(245, 188, 99, .45);
+            border-radius: 17px;
+            background: linear-gradient(145deg, #7c4c68, #34213d);
+            box-shadow: 0 0 25px rgba(245, 188, 99, .16);
+            font-size: 27px;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(23px, 4vw, 32px);
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .brand h1 span { color: var(--cyan); }
+
+        .brand p {
+            margin: 5px 0 0;
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: var(--muted);
+        }
+
+        .live, .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: rgba(48, 34, 55, .72);
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            white-space: nowrap;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 10px rgba(153, 211, 154, .7);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(280px, .75fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        .panel {
+            min-width: 0;
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: var(--panel);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, .18), inset 0 1px rgba(255,255,255,.025);
+            backdrop-filter: blur(12px);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .section-title {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 18px;
+            letter-spacing: .5px;
+        }
+
+        .eyebrow {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .scan-form { display: flex; gap: 10px; }
+
+        .scan-input {
+            width: 100%;
+            min-width: 0;
+            padding: 14px 15px;
+            color: var(--text);
+            background: #211827;
+            border: 1px solid rgba(255, 232, 207, .18);
+            border-radius: 12px;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .scan-input::placeholder { color: #8f7d8e; }
+
+        .scan-input:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(245, 188, 99, .10);
+        }
+
+        .scan-button {
+            flex: 0 0 auto;
+            padding: 0 20px;
+            color: #241724;
+            border: 1px solid rgba(255, 224, 170, .55);
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f5bc63, #e89a75);
+            box-shadow: 0 5px 18px rgba(245, 188, 99, .13);
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform .15s, filter .15s;
+        }
+
+        .scan-button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        .scan-button:active { transform: translateY(0); }
+        .scan-button:disabled { opacity: 0.6; cursor: wait; transform: none; }
+
+        .hint {
+            margin: 12px 2px 0;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .error {
+            margin-top: 18px;
+            padding: 13px 15px;
+            border: 1px solid rgba(232, 138, 146, .35);
+            border-radius: 12px;
+            background: rgba(232, 138, 146, .10);
+            color: #ffc4c8;
+            font-size: 13px;
+        }
+
+        .results { display: flex; flex-direction: column; gap: 15px; margin-top: 22px; }
+
+        .result-top {
+            padding-bottom: 17px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .result-top h2 {
+            margin: 0 0 8px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 19px;
+            overflow-wrap: anywhere;
+        }
+
+        .result-top h2 span { color: var(--cyan); }
+
+        .meta {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .stat {
+            min-width: 0;
+            padding: 15px 13px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: rgba(29, 21, 34, .72);
+        }
+
+        .stat-label {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.5;
+            letter-spacing: .6px;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            margin: 9px 0 0;
+            color: var(--cyan);
+            font-size: clamp(16px, 2vw, 23px);
+            font-weight: 800;
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+
+        .stat:nth-child(2) .stat-value { color: var(--purple); font-size: 14px; }
+        .stat:nth-child(3) .stat-value { color: var(--green); }
+
+        .detail {
+            padding: 17px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: rgba(29, 21, 34, .72);
+        }
+
+        .detail h3 {
+            margin: 0 0 13px;
+            color: var(--cyan);
+            font-size: 13px;
+        }
+
+        .detail-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 9px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .detail-row strong { color: var(--text); }
+        .empty-state { color: var(--muted); font-size: 12px; line-height: 1.7; }
+
+        .side-stack { display: flex; flex-direction: column; gap: 18px; }
+
+        .feature {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .feature:last-child { border-bottom: 0; padding-bottom: 0; }
+
+        .feature-icon {
+            display: grid;
+            place-items: center;
+            flex: 0 0 34px;
+            height: 34px;
+            border: 1px solid rgba(245, 188, 99, .2);
+            border-radius: 10px;
+            background: rgba(245, 188, 99, .08);
+            color: var(--cyan);
+        }
+
+        .feature strong { display: block; font-size: 12px; }
+        .feature p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+
+        .footer {
+            margin-top: 20px;
+            color: var(--muted);
+            font-size: 10px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 780px) {
+            body { padding: 22px 13px; }
+            .layout { grid-template-columns: 1fr; }
+            .side-stack { grid-row: auto; }
+        }
+
+        @media (max-width: 520px) {
+            .header { align-items: flex-start; }
+            .brand { gap: 10px; }
+            .brand-icon { width: 45px; height: 45px; flex-basis: 45px; border-radius: 14px; font-size: 23px; }
+            .brand p { font-size: 9px; letter-spacing: 1.2px; }
+            .live { padding: 7px 9px; font-size: 9px; }
+            .panel { padding: 16px; border-radius: 16px; }
+            .scan-form { flex-direction: column; }
+            .scan-button { min-height: 46px; }
+            .stats { grid-template-columns: 1fr; }
+            .stat { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+            .stat-value { margin: 0; text-align: right; }
+            .stat:nth-child(2) .stat-value { font-size: 13px; }
+            .section-title { font-size: 16px; }
+            .badge { font-size: 9px; padding: 7px 9px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <header class="header">
+        <div class="brand">
+            <div class="brand-icon">⌁</div>
+            <div>
+                <h1>GRI <span>SCANNER</span></h1>
+                <p>NETWORK · SERVER · ANALYSIS</p>
+            </div>
+        </div>
+        <div class="live"><span class="dot"></span> <span id="status-badge">SCANNER READY</span></div>
+    </header>
+
+    <main class="layout">
+        <section class="panel">
+            <div class="section-head">
+                <div>
+                    <h2 class="section-title">TARGET SCANNER</h2>
+                    <p class="eyebrow">Masukkan domain untuk memulai pemeriksaan jaringan dan server.</p>
+                </div>
+                <span class="badge">AI ESTIMATE</span>
+            </div>
+
+            <form id="scan-form" class="scan-form">
+                <input
+                    type="text"
+                    id="url-input"
+                    name="url"
+                    placeholder="Contoh: github.com atau google.com"
+                    required
+                    class="scan-input"
+                    aria-label="URL target"
+                >
+                <button type="submit" id="scan-btn" class="scan-button">Scan Target ↗</button>
+            </form>
+            <p class="hint">✦ Pemindaian dilakukan via DNS-over-HTTPS publik & uji latensi browser. Hasil estimasi bukan identifikasi hardware fisik yang pasti.</p>
+
+            <div id="output-area">
+                <div class="detail" style="margin-top:22px">
+                    <h3>✦ SCAN OVERVIEW</h3>
+                    <p class="empty-state">Hasil scan akan tampil di area ini setelah target diperiksa. Scanner membaca IP, latensi koneksi, status koneksi, dan estimasi infrastruktur server target.</p>
+                </div>
+            </div>
+        </section>
+
+        <aside class="side-stack">
+            <section class="panel">
+                <div class="section-head">
+                    <div>
+                        <h2 class="section-title">ANALYSIS MODULES</h2>
+                        <p class="eyebrow">Data yang diamati scanner.</p>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">⌖</div>
+                    <div>
+                        <strong>Network Detection</strong>
+                        <p>Resolusi domain menjadi IP melalui DNS-over-HTTPS dan estimasi waktu respon jaringan dalam milidetik.</p>
+                    </div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">▤</div>
+                    <div>
+                        <strong>Server Fingerprinting</strong>
+                        <p>Mengidentifikasi pola infrastruktur & CDN dari catatan DNS serta keterjangkauan HTTPS target.</p>
+                    </div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">✧</div>
+                    <div>
+                        <strong>Rule-Based Estimator</strong>
+                        <p>Memberi skor dan perkiraan kapasitas berdasarkan aturan sederhana dari latensi & jaringan target.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="section-head">
+                    <div>
+                        <h2 class="section-title">SCANNER NOTES</h2>
+                        <p class="eyebrow">Catatan hasil pemeriksaan.</p>
+                    </div>
+                </div>
+                <p class="empty-state">Header server bisa disembunyikan oleh proxy/CDN atau dibatasi kebijakan CORS peramban. Latensi bergantung pada rute jaringan dan kondisi koneksi.</p>
+            </section>
+        </aside>
+    </main>
+
+    <div class="footer">✦ GRI NETWORK SCANNER · PRAKTIKUM JARINGAN CERDAS MULTIMEDIA</div>
+</div>
+
+<script>
+    const form = document.getElementById('scan-form');
+    const urlInput = document.getElementById('url-input');
+    const scanBtn = document.getElementById('scan-btn');
+    const outputArea = document.getElementById('output-area');
+    const statusBadge = document.getElementById('status-badge');
+
+    function escapeHTML(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function parseDomain(rawInput) {
+        let cleaned = rawInput.trim();
+        if (!/^https?:\/\//i.test(cleaned)) {
+            cleaned = 'https://' + cleaned;
+        }
+        try {
+            const parsed = new URL(cleaned);
+            const host = parsed.hostname;
+            if (!host || !host.includes('.') || /\s/.test(host)) {
+                return null;
+            }
+            return { url: parsed.origin, domain: host };
+        } catch {
+            return null;
+        }
+    }
+
+    function guessInfrastructure(domain, dnsAnswers) {
+        const joined = [domain, ...(dnsAnswers || []).map((a) => a.data || '')].join(' ').toLowerCase();
+        if (joined.includes('cloudflare') || /^104\.(1[6-9]|2[0-9]|3[0-1])\.|^172\.6[4-9]\./.test(joined)) {
+            return {
+                signature: 'Cloudflare Edge Proxy',
+                hardware: 'Edge CDN Network (Distributed Proxy)'
+            };
+        }
+        if (joined.includes('github') || joined.includes('185.199.108') || joined.includes('140.82.')) {
+            return {
+                signature: 'GitHub.com / Fastly CDN',
+                hardware: 'High-Availability Cloud Cluster (Distributed CDN)'
+            };
+        }
+        if (joined.includes('google') || joined.includes('142.250.') || joined.includes('172.217.')) {
+            return {
+                signature: 'Google Frontend (GFE)',
+                hardware: 'Hyperscale Edge Infrastructure (Anycast)'
+            };
+        }
+        if (joined.includes('cloudfront') || joined.includes('amazonaws')) {
+            return {
+                signature: 'Amazon CloudFront / AWS',
+                hardware: 'Cloud Edge Distribution (Auto-Scaling)'
+            };
+        }
+        return {
+            signature: 'Protected / Hidden (CORS Browser Mode)',
+            hardware: 'Standard Cloud Instance (2 vCPU, 4GB RAM)'
+        };
+    }
+
+    async function measureLatency(targetUrl) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        const start = performance.now();
+        try {
+            await fetch(targetUrl + '/?ping=' + Date.now(), {
+                mode: 'no-cors',
+                cache: 'no-store',
+                signal: controller.signal
+            });
+            clearTimeout(timer);
+            return Math.round((performance.now() - start) * 100) / 100;
+        } catch {
+            clearTimeout(timer);
+            return -1;
+        }
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const parsed = parseDomain(urlInput.value);
+
+        if (!parsed) {
+            outputArea.innerHTML = `<div class="error">Domain tidak valid. Silakan masukkan URL yang benar (contoh: github.com).</div>`;
+            return;
+        }
+
+        scanBtn.disabled = true;
+        scanBtn.textContent = 'Scanning...';
+        statusBadge.textContent = 'SCANNING TARGET';
+
+        try {
+            // 1. Resolusi IP lewat Google DNS-over-HTTPS
+            const dnsRes = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(parsed.domain)}&type=A`);
+            const dnsJson = await dnsRes.json();
+            const answers = dnsJson.Answer || [];
+            const ipRecord = answers.find((a) => a.type === 1);
+            const ip = ipRecord ? ipRecord.data : 'Tidak ditemukan';
+
+            // 2. Ukur latensi koneksi ke target
+            const latency = await measureLatency(parsed.url);
+            const reachable = latency !== -1;
+
+            // 3. Estimasi rule-based
+            const infra = guessInfrastructure(parsed.domain, answers);
+            let aiScore = 100;
+            let networkQuality = 'Excellent';
+            let predictedHardware = infra.hardware;
+
+            if (latency > 300 || latency === -1) {
+                aiScore -= 40;
+                networkQuality = 'Poor / High Congestion';
+            } else if (latency > 150) {
+                aiScore -= 20;
+                networkQuality = 'Moderate / Average';
+            }
+
+            if (!reachable && ip === 'Tidak ditemukan') {
+                aiScore = 30;
+                predictedHardware = 'Server Down / Restricted Access';
+            }
+
+            outputArea.innerHTML = `
+                <div class="results">
+                    <div class="result-top">
+                        <h2>HASIL ANALISIS <span>${escapeHTML(parsed.domain)}</span></h2>
+                        <div class="meta">
+                            IP Server: ${escapeHTML(ip)}
+                            &nbsp;·&nbsp; Status Koneksi: ${reachable ? 'HTTPS Reachable (200/Opaque)' : 'Unreachable / Timeout'}
+                        </div>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat">
+                            <span class="stat-label">Latensi Jaringan</span>
+                            <p class="stat-value">${latency === -1 ? 'Timeout' : escapeHTML(latency) + ' ms'}</p>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Kualitas Jaringan</span>
+                            <p class="stat-value">${escapeHTML(networkQuality)}</p>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Skor Kesehatan</span>
+                            <p class="stat-value">${aiScore} / 100</p>
+                        </div>
+                    </div>
+
+                    <div class="detail">
+                        <h3>✦ ESTIMASI SERVER & HARDWARE</h3>
+                        <div class="detail-row">
+                            <strong>Web Server Signature:</strong>
+                            ${escapeHTML(infra.signature)}
+                        </div>
+                        <div class="detail-row">
+                            <strong>Prediksi Kapasitas:</strong>
+                            ${escapeHTML(predictedHardware)}
+                        </div>
+                    </div>
+                </div>
+            `;
+        } catch (err) {
+            outputArea.innerHTML = `<div class="error">Gagal memeriksa domain. Pastikan koneksi internet aktif.</div>`;
+        } finally {
+            scanBtn.disabled = false;
+            scanBtn.textContent = 'Scan Target ↗';
+            statusBadge.textContent = 'SCANNER READY';
+        }
+    });
+</script>
+</body>
+</html>

@@ -22,9 +22,9 @@ const DAFTAR_TUGAS = [
     nomor: "01",
     judul: "Input Foto",
     deskripsi:
-      "Halaman formulir unggah dan pratinjau foto yang terhubung ke basis data untuk mencatat berkas gambar secara langsung.",
-    tag: ["HTML", "CSS", "PHP", "MySQL"],
-    url: "./tugas1 jaringan multimedia/tugas 1/kirimfoto.html", // Versi statis GitHub Pages (asli PHP tetap ada di kirimfoto.php)
+      "Halaman formulir unggah dan pratinjau foto serta audio yang tersimpan langsung di peramban menggunakan IndexedDB.",
+    tag: ["HTML", "CSS", "JS"],
+    url: "./tugas1 jaringan multimedia/tugas 1/kirimfoto.html", // EDIT: ganti dengan URL online jika perlu
     gambar: "", // EDIT: isi misal "assets/thumbs/tugas-01.jpg"
     tanggal: "Okt 2026",
     motif: "camera"
@@ -33,9 +33,9 @@ const DAFTAR_TUGAS = [
     nomor: "02",
     judul: "Scanner",
     deskripsi:
-      "Aplikasi pemindai berbasis peramban untuk membaca kode secara cepat dan menampilkan hasil pindaian di layar.",
-    tag: ["HTML", "CSS", "JS", "PHP"],
-    url: "./tugas 2 jaringan multimedia/tugas 2/scanner.html", // Versi statis GitHub Pages (asli PHP tetap ada di scanner.php)
+      "Aplikasi pemindai jaringan dan server berbasis peramban untuk cek IP, latensi, dan estimasi infrastruktur domain.",
+    tag: ["HTML", "CSS", "JS"],
+    url: "./tugas 2 jaringan multimedia/tugas 2/scanner.html", // EDIT: ganti dengan URL tugas 2
     gambar: "", // EDIT: isi misal "assets/thumbs/tugas-02.jpg"
     tanggal: "Okt 2026",
     motif: "scanner"
@@ -55,9 +55,9 @@ const DAFTAR_TUGAS = [
     nomor: "04",
     judul: "Text to Speech Multimedia",
     deskripsi:
-      "Alat pengubah teks menjadi suara langsung di peramban dengan pengaturan intonasi dan pilihan bahasa baca.",
-    tag: ["HTML", "CSS", "JS", "PHP"],
-    url: "./tugas 4 jaringan multimedia/tugas 4/tts.html", // Versi statis GitHub Pages (asli PHP tetap ada di tts.php)
+      "Alat pengubah teks menjadi suara langsung di peramban dengan preset flashcard serta pengaturan kecepatan dan intonasi.",
+    tag: ["HTML", "CSS", "JS", "Audio"],
+    url: "./tugas 4 jaringan multimedia/tugas 4/tts.html", // EDIT: ganti dengan URL tugas 4
     gambar: "", // EDIT: isi misal "assets/thumbs/tugas-04.jpg"
     tanggal: "Okt 2026",
     motif: "speech"
@@ -66,9 +66,9 @@ const DAFTAR_TUGAS = [
     nomor: "05",
     judul: "Game Cerdas Multimedia",
     deskripsi:
-      "Permainan asah logika dan wawasan multimedia yang dirancang dengan alur ronde singkat dan pencatatan poin.",
-    tag: ["HTML", "CSS", "JS", "PHP"],
-    url: "./tugas 5 jaringan multimedia/tugas 5/game.html", // Versi statis GitHub Pages (asli PHP tetap ada di game.php)
+      "Permainan tebak objek berbasis AI MobileNet (TensorFlow.js) dengan misi target acak dan evaluasi langsung di peramban.",
+    tag: ["HTML", "CSS", "JS", "AI"],
+    url: "./tugas 5 jaringan multimedia/tugas 5/game.html", // EDIT: ganti dengan URL tugas 5
     gambar: "", // EDIT: isi misal "assets/thumbs/tugas-05.jpg"
     tanggal: "Nov 2026",
     motif: "logic"
@@ -397,7 +397,7 @@ function renderCatalog() {
           : "";
 
       const hasImage = Boolean(item.gambar && item.gambar.trim() !== "");
-      const safeUrl = escapeHTML(item.url);
+      const safeUrl = escapeHTML(encodeURI(item.url));
       const safeTitle = escapeHTML(item.judul);
 
       const mediaContent = hasImage

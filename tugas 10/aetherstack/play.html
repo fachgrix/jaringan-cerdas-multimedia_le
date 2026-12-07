@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="amethyst">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090514">
+  <title>Arena — AETHERSTACK Purple Glass Tetris</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/play.css">
+</head>
+<body class="glow-active">
+  <div class="aurora-stage" aria-hidden="true">
+    <div class="aurora-orb o1"></div>
+    <div class="aurora-orb o2"></div>
+    <div class="aurora-orb o3"></div>
+    <div class="aurora-orb o4"></div>
+  </div>
+  <div class="aurora-grid" aria-hidden="true"></div>
+  <div class="toast" id="toast">ARENA READY</div>
+
+  <!-- === SHARED FLOATING GLASS NAVBAR === -->
+  <header class="top-nav-wrap">
+    <nav class="top-nav" aria-label="Navigasi Utama">
+      <a class="nav-brand" href="index.html">
+        <div class="brand-prism" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L20.5 7.5V16.5L12 21.5L3.5 16.5V7.5L12 2.5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M12 2.5V12M12 12L20.5 7.5M12 12L3.5 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">AETHERSTACK</div>
+          <div class="brand-sub">Amethyst Glass Tetris</div>
+        </div>
+      </a>
+
+      <div class="nav-links">
+        <a class="nav-link" data-route="home" href="index.html">◈ Hub</a>
+        <a class="nav-link" data-route="play" href="play.html?mode=marathon">▶ Arena</a>
+        <a class="nav-link" data-route="leaderboard" href="leaderboard.html">♛ Hall of Fame</a>
+        <a class="nav-link" data-route="guide" href="guide.html">✦ Codex &amp; Studio</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="icon-pill" id="navBgmBtn" type="button" title="Toggle Ambient BGM">♪ BGM</button>
+        <button class="theme-dot-btn" id="navThemeBtn" type="button" aria-label="Ganti Tema Ungu">
+          <span class="theme-swatch"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-container play-page">
+    <!-- === MODE ROUTE BAR === -->
+    <section class="glass-panel mode-bar">
+      <div class="mode-switch-group" role="navigation" aria-label="Pilih Mode Permainan">
+        <a class="mode-chip" data-mode="marathon" href="play.html?mode=marathon">◈ Marathon</a>
+        <a class="mode-chip" data-mode="sprint" href="play.html?mode=sprint">⚡ 40L Sprint</a>
+        <a class="mode-chip" data-mode="ultra" href="play.html?mode=ultra">⏱ 2-Min Ultra</a>
+        <a class="mode-chip" data-mode="zen" href="play.html?mode=zen">✦ Zen Flow</a>
+      </div>
+      <div class="mode-hint-text">
+        <span id="modeRuleSummary">Classic Endless &middot; 10 Lines / Level</span>
+      </div>
+    </section>
+
+    <!-- === 3-COLUMN FLOATING GLASS ARENA === -->
+    <section class="glass-panel arena-shell">
+      <!-- LEFT RAIL -->
+      <aside class="rail rail-left">
+        <div class="glass-box">
+          <div class="box-head">
+            <span class="box-title">Hold Slot</span>
+            <span class="pill-tag">C / ⇧</span>
+          </div>
+          <div class="hold-well" id="holdWrap">
+            <canvas id="holdCanvas" width="98" height="70" aria-label="Slot Hold"></canvas>
+            <span class="hold-badge" id="holdStatus">EMPTY</span>
+          </div>
+        </div>
+
+        <div class="glass-box overdrive-box">
+          <div class="box-head">
+            <span class="box-title">Amethyst Overdrive</span>
+            <span class="pill-tag" id="overdriveTag">1.5&times;</span>
+          </div>
+          <div class="overdrive-track">
+            <div class="overdrive-fill" id="overdriveFill"></div>
+          </div>
+          <div class="overdrive-meta">
+            <span id="overdriveState">CHARGING</span>
+            <strong id="overdrivePct">0%</strong>
+          </div>
+        </div>
+
+        <div class="glass-box">
+          <div class="box-head">
+            <span class="box-title">Audio &amp; FX</span>
+          </div>
+          <div class="toggle-grid">
+            <button class="soft-btn is-active" id="bgmBtn" type="button" title="Musik Latar (M)">BGM</button>
+            <button class="soft-btn is-active" id="sfxBtn" type="button" title="Efek Suara">SFX</button>
+            <button class="soft-btn is-active" id="glowBtn" type="button" title="Ambient Aurora">GLOW</button>
+            <button class="soft-btn" id="quickSettingsBtn" type="button" title="Pengaturan Cepat">⚙ SET</button>
+          </div>
+        </div>
+
+        <div class="glass-box keys-box">
+          <div class="box-head">
+            <span class="box-title">Controls</span>
+            <a class="pill-tag" href="guide.html">CODEX</a>
+          </div>
+          <div class="keys-list">
+            <div class="key-row"><span class="kbd">←→</span>Geser</div>
+            <div class="key-row"><span class="kbd">↑/X</span>CW</div>
+            <div class="key-row"><span class="kbd">Z</span>CCW</div>
+            <div class="key-row"><span class="kbd">A</span>180°</div>
+            <div class="key-row"><span class="kbd">↓</span>Soft</div>
+            <div class="key-row"><span class="kbd">SPC</span>Drop</div>
+            <div class="key-row"><span class="kbd">C</span>Hold</div>
+            <div class="key-row"><span class="kbd">P</span>Jeda</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER STAGE -->
+      <section class="center-stage">
+        <div class="hud-ribbon">
+          <div>
+            <div class="hud-label">SCORE</div>
+            <div class="hud-score-val" id="scoreDisplay">000000</div>
+          </div>
+          <span class="status-chip" id="gridStatus">READY</span>
+          <div class="hud-right">
+            <div class="hud-label" id="secondaryLabel">BEST</div>
+            <div class="hud-secondary-val" id="secondaryDisplay">000000</div>
+          </div>
+        </div>
+
+        <div class="board-frame" id="boardFrame">
+          <canvas id="tetrisCanvas" width="260" height="520" aria-label="Papan AETHERSTACK"></canvas>
+
+          <div class="overlay" id="gameOverlay">
+            <div class="overlay-pill" id="overlayBadge">MARATHON MODE</div>
+            <h2 id="overlayTitle">SIAP BERMAIN</h2>
+            <p id="overlayMessage">Susun kristal ungu, raih T-Spin &amp; Quad untuk memicu Amethyst Overdrive 1.5&times;.</p>
+            <div class="final-score" id="overlayScore" hidden>0</div>
+
+            <div class="save-run-box" id="saveRunBox" hidden>
+              <input class="name-input" id="runPlayerName" type="text" maxlength="18" placeholder="Nama Pemain...">
+              <button class="btn-glass" id="saveRunBtn" type="button">★ SIMPAN KE HALL OF FAME</button>
+            </div>
+
+            <div class="overlay-actions">
+              <button class="btn-primary" id="overlayStartBtn" type="button">▶ MULAI MAIN</button>
+              <a class="overlay-link" href="leaderboard.html" id="overlayHallLink" hidden>Lihat Hall of Fame →</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT RAIL -->
+      <aside class="rail rail-right">
+        <div class="glass-box">
+          <div class="box-head">
+            <span class="box-title">Next Queue</span>
+            <span class="pill-tag">&times;4</span>
+          </div>
+          <div class="next-well">
+            <canvas id="nextCanvas" width="124" height="214" aria-label="Antrean 4 balok berikutnya"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-box">
+          <div class="stats-row">
+            <div class="stat-pill">
+              <div class="stat-lbl">LVL</div>
+              <div class="stat-num accent" id="levelDisplay">01</div>
+            </div>
+            <div class="stat-pill">
+              <div class="stat-lbl">LINES</div>
+              <div class="stat-num" id="linesDisplay">00</div>
+            </div>
+            <div class="stat-pill">
+              <div class="stat-lbl">COMBO</div>
+              <div class="stat-num accent2" id="comboDisplay">&times;0</div>
+            </div>
+          </div>
+          <div class="prog-meta">
+            <span id="goalLabel">NEXT LEVEL</span>
+            <strong id="progressText">0 / 10</strong>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill" id="levelProgress"></div>
+          </div>
+        </div>
+
+        <div class="action-pair">
+          <button class="pill-btn" id="pauseBtn" type="button" disabled>Ⅱ PAUSE</button>
+          <button class="pill-btn warn" id="restartBtn" type="button">↻ RESTART</button>
+        </div>
+
+        <div class="glass-box pad-box">
+          <div class="box-head">
+            <span class="box-title">Touch Pad</span>
+            <span class="pill-tag">MOBILE</span>
+          </div>
+          <div class="touch-pad" aria-label="Kontrol sentuh">
+            <button class="t-btn" id="btnLeft" type="button" aria-label="Kiri">←</button>
+            <button class="t-btn" id="btnRotate" type="button" aria-label="Putar CW">↻</button>
+            <button class="t-btn" id="btnDown" type="button" aria-label="Turun">↓</button>
+            <button class="t-btn" id="btnRight" type="button" aria-label="Kanan">→</button>
+            <button class="t-btn span-2" id="btnHold" type="button">⇄ HOLD</button>
+            <button class="t-btn span-2 primary" id="btnHardDrop" type="button">⇩ DROP</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- === QUICK SETTINGS MODAL === -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="modalTitle">QUICK ARENA SETTINGS</div>
+        <button class="modal-close" id="closeModalBtn" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-list">
+        <div class="modal-row"><span>Ambient Synth BGM</span><button class="switch-pill" id="modalBgmToggle" type="button">ON</button></div>
+        <div class="modal-row"><span>Crystal Audio SFX</span><button class="switch-pill" id="modalSfxToggle" type="button">ON</button></div>
+        <div class="modal-row"><span>Purple Aurora Glow</span><button class="switch-pill" id="modalGlowToggle" type="button">ON</button></div>
+        <div class="modal-row"><span>Ghost Piece Guide</span><button class="switch-pill" id="modalGhostToggle" type="button">ON</button></div>
+        <div class="modal-row"><span>Grid Guidelines</span><button class="switch-pill" id="modalGridToggle" type="button">ON</button></div>
+        <div class="modal-row"><span>Impact Screen Shake</span><button class="switch-pill" id="modalShakeToggle" type="button">ON</button></div>
+      </div>
+      <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center">
+        <a class="btn-glass" href="guide.html">Buka Full Studio →</a>
+        <button class="btn-primary" id="modalDoneBtn" type="button">SELESAI</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/config.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/ui-shell.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/play.js"></script>
+</body>
+</html>

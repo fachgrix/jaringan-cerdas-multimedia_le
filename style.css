@@ -1,0 +1,874 @@
+/* ==========================================================================
+   ARSIP 10 TUGAS WEB — FACHRY GRIBALDI
+   Gaya: Katalog Pameran / Editorial Print
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. VARIABEL DESAIN (EDIT WARNA, FONT, & SPACING DI SINI)
+   -------------------------------------------------------------------------- */
+:root {
+  /* Palet warna terbatas: 3 warna utama + 1 aksen hemat (WCAG AA) */
+  --bg-paper: #F3EFE6;       /* Krem kertas arsip hangat */
+  --bg-surface: #E9E2D4;     /* Krem sedikit lebih gelap untuk area preview */
+  --ink: #171614;            /* Hitam tinta cetak */
+  --ink-muted: #555047;      /* Tinta pudar untuk deskripsi & metadata (kontras > 7:1) */
+  --rule: #171614;           /* Garis tegas 1px */
+  --rule-soft: #C7BFAF;      /* Garis grid tipis */
+  --accent: #C23818;         /* Aksen merah-oranye cetak (vermilion, kontras > 4.8:1) */
+  --accent-ink: #FBF9F4;     /* Teks di atas warna aksen */
+
+  /* Tipografi */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Skala spacing */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.875rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.5rem;
+  --space-xl: 4rem;
+
+  /* Layout */
+  --container-max: 1320px;
+  --gutter: clamp(1rem, 3vw, 2.25rem);
+
+  /* Transisi halus 150-250ms */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-mid: 230ms;
+}
+
+/* --------------------------------------------------------------------------
+   2. RESET & BASE
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* Fokus keyboard yang jelas & konsisten */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: var(--gutter);
+  z-index: 100;
+  padding: 0.65rem 1rem;
+  background: var(--ink);
+  color: var(--bg-paper);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* --------------------------------------------------------------------------
+   3. MASTHEAD / COLOPHON ATAS
+   -------------------------------------------------------------------------- */
+.masthead {
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+}
+
+.masthead__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-block: 0.85rem;
+}
+
+.masthead__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.masthead__dot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--accent);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.masthead__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+}
+
+.masthead__meta-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.masthead__meta-item dt {
+  color: var(--ink-muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+
+.masthead__meta-item dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   4. HERO EDITORIAL ASIMETRIS
+   -------------------------------------------------------------------------- */
+.hero {
+  border-bottom: 1px solid var(--rule);
+}
+
+.hero__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.hero__headline-wrap {
+  grid-column: span 8;
+  padding-block: clamp(2.25rem, 6vw, 4.75rem);
+  padding-right: clamp(1rem, 3vw, 2.5rem);
+  border-right: 1px solid var(--rule);
+}
+
+.hero__kicker {
+  margin: 0 0 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.hero__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6.2vw, 5.25rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
+
+.hero__title em {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.hero__aside {
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-block: clamp(2.25rem, 6vw, 4.75rem);
+  padding-left: clamp(1rem, 3vw, 2.25rem);
+}
+
+.hero__lead {
+  margin: 0;
+  font-size: clamp(1rem, 1.35vw, 1.15rem);
+  color: var(--ink-muted);
+  line-height: 1.6;
+  max-width: 34ch;
+}
+
+.hero__index-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--rule-soft);
+  font-family: var(--font-mono);
+}
+
+.hero__index-summary dt {
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  margin-bottom: 0.2rem;
+}
+
+.hero__index-summary dd {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   5. TOOLBAR FILTER & URUTAN
+   -------------------------------------------------------------------------- */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: var(--bg-paper);
+  border-bottom: 1px solid var(--rule);
+}
+
+.toolbar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding-block: 0.8rem;
+}
+
+.toolbar__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.filter-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--rule-soft);
+  padding: 0.38rem 0.72rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.filter-btn:hover {
+  border-color: var(--ink);
+}
+
+.filter-btn.is-active {
+  background-color: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg-paper);
+}
+
+.filter-btn__count {
+  opacity: 0.65;
+  margin-left: 0.3rem;
+}
+
+.toolbar__controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.toolbar__count {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.sort-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--ink);
+  padding: 0.38rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.sort-btn:hover {
+  background-color: var(--ink);
+  color: var(--bg-paper);
+}
+
+/* --------------------------------------------------------------------------
+   6. KATALOG / GALERI ASIMETRIS 12-KOLOM
+   -------------------------------------------------------------------------- */
+.catalog {
+  padding-bottom: var(--space-xl);
+}
+
+.catalog__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  border-left: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+}
+
+/* Pola asimetris editorial untuk 10 karya penuh (bukan grid 3 kolom identik) */
+.catalog__grid--editorial .work-item:nth-child(1),
+.catalog__grid--editorial .work-item:nth-child(6) {
+  grid-column: span 12;
+}
+
+.catalog__grid--editorial .work-item:nth-child(2),
+.catalog__grid--editorial .work-item:nth-child(5),
+.catalog__grid--editorial .work-item:nth-child(7),
+.catalog__grid--editorial .work-item:nth-child(10) {
+  grid-column: span 7;
+}
+
+.catalog__grid--editorial .work-item:nth-child(3),
+.catalog__grid--editorial .work-item:nth-child(4),
+.catalog__grid--editorial .work-item:nth-child(8),
+.catalog__grid--editorial .work-item:nth-child(9) {
+  grid-column: span 5;
+}
+
+/* Garis vertikal pemisah kolom kiri pada pasangan 2-kolom */
+.catalog__grid--editorial .work-item:nth-child(2),
+.catalog__grid--editorial .work-item:nth-child(4),
+.catalog__grid--editorial .work-item:nth-child(7),
+.catalog__grid--editorial .work-item:nth-child(9) {
+  border-right: 1px solid var(--rule);
+}
+
+/* Pola saat filter aktif: tetap asimetris rapi tanpa lubang kosong */
+.catalog__grid--filtered .work-item {
+  grid-column: span 6;
+}
+
+.catalog__grid--filtered .work-item:nth-child(odd) {
+  border-right: 1px solid var(--rule);
+}
+
+.catalog__grid--filtered .work-item:nth-child(4n + 1) {
+  grid-column: span 7;
+}
+
+.catalog__grid--filtered .work-item:nth-child(4n + 2) {
+  grid-column: span 5;
+}
+
+.catalog__grid--filtered .work-item:nth-child(4n + 3) {
+  grid-column: span 5;
+}
+
+.catalog__grid--filtered .work-item:nth-child(4n + 4) {
+  grid-column: span 7;
+}
+
+/* Jika item terakhir sendirian di baris ganjil, lebarkan penuh */
+.catalog__grid--filtered .work-item:last-child:nth-child(odd) {
+  grid-column: span 12;
+  border-right: none;
+}
+
+/* --------------------------------------------------------------------------
+   7. ITEM KARYA (WORK ITEM) & INTERAKSI HOVER / FOCUS
+   -------------------------------------------------------------------------- */
+.work-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: clamp(1.25rem, 2.5vw, 2.25rem);
+  border-bottom: 1px solid var(--rule);
+  background-color: var(--bg-paper);
+  transition: background-color var(--dur-mid) var(--ease-out);
+}
+
+/* Garis aksen tipis di sisi atas yang memanjang saat hover/focus-within */
+.work-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-mid) var(--ease-out);
+  pointer-events: none;
+}
+
+.work-item:hover,
+.work-item:focus-within {
+  background-color: #EFEAE0;
+}
+
+.work-item:hover::before,
+.work-item:focus-within::before {
+  transform: scaleX(1);
+}
+
+/* Layout split horizontal untuk item feature (01 dan 06) di desktop */
+.work-item--feature {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: stretch;
+}
+
+.work-item--feature .work-item__body {
+  grid-column: span 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.work-item--feature .work-item__media {
+  grid-column: span 7;
+}
+
+/* Item 06 dibalik orientasinya (preview kiri, teks kanan) untuk ritme majalah */
+.work-item--feature-flip .work-item__media {
+  order: -1;
+}
+
+.work-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  flex: 1;
+}
+
+/* Header item: nomor besar + tanggal monospace */
+.work-item__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--rule-soft);
+  padding-bottom: 0.65rem;
+}
+
+.work-item__num {
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 3.6vw, 3.35rem);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  transition:
+    transform var(--dur-mid) var(--ease-out),
+    color var(--dur-mid) var(--ease-out);
+}
+
+.work-item:hover .work-item__num,
+.work-item:focus-within .work-item__num {
+  transform: translateX(6px);
+  color: var(--accent);
+}
+
+.work-item__date {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+/* Judul & deskripsi */
+.work-item__title {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.1vw, 2rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+
+.work-item--feature .work-item__title {
+  font-size: clamp(1.75rem, 2.8vw, 2.6rem);
+}
+
+.work-item__desc {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--ink-muted);
+  line-height: 1.6;
+  max-width: 52ch;
+}
+
+/* Footer item: tag teknologi + tombol Buka Website */
+.work-item__foot {
+  margin-top: auto;
+  padding-top: var(--space-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.9rem 1rem;
+}
+
+.work-item__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.5rem;
+  border: 1px solid var(--rule-soft);
+  color: var(--ink);
+  background-color: transparent;
+}
+
+/* Tombol "Buka Website" */
+.work-item__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--ink);
+  background-color: var(--ink);
+  color: var(--bg-paper);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.work-item__cta:hover,
+.work-item__cta:focus-visible {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.work-item__arrow {
+  display: inline-block;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.work-item__cta:hover .work-item__arrow,
+.work-item__cta:focus-visible .work-item__arrow,
+.work-item:hover .work-item__arrow {
+  transform: translate(2px, -2px);
+}
+
+/* --------------------------------------------------------------------------
+   8. THUMBNAIL & PLACEHOLDER SPESIMEN GRAFIS
+   -------------------------------------------------------------------------- */
+.work-item__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  border: 1px solid var(--rule);
+  background-color: var(--bg-surface);
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.work-item--feature .work-item__media {
+  aspect-ratio: 16 / 10;
+  height: 100%;
+  min-height: 260px;
+}
+
+.work-item__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform var(--dur-mid) var(--ease-out), filter var(--dur-mid) var(--ease-out);
+}
+
+.work-item:hover .work-item__img,
+.work-item:focus-within .work-item__img {
+  transform: scale(1.03);
+}
+
+/* Placeholder bergaya spesimen katalog pameran jika thumbnail belum tersedia */
+.thumb-placeholder {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 0.85rem 1rem;
+  background-color: var(--bg-surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+}
+
+.thumb-placeholder__top,
+.thumb-placeholder__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  z-index: 1;
+}
+
+.thumb-placeholder__code {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.thumb-placeholder__art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  transition: transform var(--dur-mid) var(--ease-out);
+}
+
+.work-item:hover .thumb-placeholder__art,
+.work-item:focus-within .thumb-placeholder__art {
+  transform: scale(1.04);
+}
+
+.thumb-placeholder__svg {
+  width: min(72%, 230px);
+  height: auto;
+  max-height: 135px;
+  stroke: var(--ink);
+  fill: none;
+  stroke-width: 1.35;
+}
+
+.thumb-placeholder__svg .svg-accent {
+  stroke: var(--accent);
+  fill: var(--accent);
+}
+
+.thumb-placeholder__svg .svg-accent-stroke {
+  stroke: var(--accent);
+}
+
+.thumb-placeholder__svg .svg-soft {
+  stroke: var(--rule-soft);
+}
+
+.thumb-placeholder__badge {
+  border: 1px solid var(--rule-soft);
+  padding: 0.12rem 0.42rem;
+  font-size: 0.64rem;
+}
+
+/* Pesan kosong / noscript */
+.empty-state,
+.noscript-msg {
+  grid-column: 1 / -1;
+  padding: var(--space-lg);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* --------------------------------------------------------------------------
+   9. FOOTER / COLOPHON PENUTUP
+   -------------------------------------------------------------------------- */
+.colophon {
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.colophon__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-block: 1.5rem;
+}
+
+.colophon__identity,
+.colophon__note {
+  margin: 0;
+}
+
+.colophon__note {
+  color: var(--ink-muted);
+}
+
+.colophon__top {
+  text-decoration: none;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 0.12rem;
+  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+.colophon__top:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   10. RESPONSIF: TABLET (<= 960px) & MOBILE (<= 640px, termasuk 360px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .hero__headline-wrap {
+    grid-column: span 12;
+    border-right: none;
+    border-bottom: 1px solid var(--rule-soft);
+    padding-right: 0;
+    padding-bottom: var(--space-md);
+  }
+
+  .hero__aside {
+    grid-column: span 12;
+    padding-left: 0;
+    padding-top: var(--space-md);
+    padding-bottom: var(--space-lg);
+  }
+
+  .work-item--feature {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .work-item--feature-flip .work-item__media {
+    order: 0;
+  }
+
+  .catalog__grid--editorial .work-item:nth-child(n),
+  .catalog__grid--filtered .work-item:nth-child(n) {
+    grid-column: span 6;
+    border-right: none;
+  }
+
+  .catalog__grid--editorial .work-item:nth-child(1),
+  .catalog__grid--editorial .work-item:nth-child(6) {
+    grid-column: span 12;
+  }
+
+  .catalog__grid--editorial .work-item:nth-child(2),
+  .catalog__grid--editorial .work-item:nth-child(4),
+  .catalog__grid--editorial .work-item:nth-child(7),
+  .catalog__grid--editorial .work-item:nth-child(9),
+  .catalog__grid--filtered .work-item:nth-child(odd) {
+    border-right: 1px solid var(--rule);
+  }
+
+  .catalog__grid--filtered .work-item:last-child:nth-child(odd) {
+    grid-column: span 12;
+    border-right: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .masthead__meta {
+    gap: 0.35rem 1rem;
+  }
+
+  .hero__index-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .toolbar {
+    position: static;
+  }
+
+  .toolbar__controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .catalog__grid {
+    border-left: none;
+    border-right: none;
+  }
+
+  .catalog__grid--editorial .work-item:nth-child(n),
+  .catalog__grid--filtered .work-item:nth-child(n) {
+    grid-column: span 12;
+    border-right: none;
+    padding-inline: 0;
+  }
+
+  .work-item__foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .work-item__cta {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* Hormati preferensi pengurangan gerak pengguna */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

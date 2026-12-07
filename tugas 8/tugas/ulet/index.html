@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#120425">
+  <title>Ulet Madang Neon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient-orb ambient-orb--one" aria-hidden="true"></div>
+  <div class="ambient-orb ambient-orb--two" aria-hidden="true"></div>
+
+  <!-- Header Section -->
+  <header>
+    <div class="arcade-title">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <path d="M12 2c5.5 0 8 3.5 8 7 0 4.5-5 6-6 9s2.5 3 5 3"></path>
+        <circle cx="12" cy="5" r="1.5" fill="currentColor"></circle>
+      </svg>
+      ULET<span class="pink-text">MADANG</span>
+    </div>
+
+    <div class="controls-top">
+      <!-- Mute Audio Button -->
+      <button id="soundToggle" type="button">
+        <svg id="soundIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <span id="soundText">Audio On</span>
+      </button>
+
+      <!-- Difficulty Selector -->
+      <select id="difficultySelect" aria-label="Pilih tingkat kesulitan">
+        <option value="EASY">Lemot</option>
+        <option value="MEDIUM" selected>Okelah</option>
+        <option value="HARD">Gokil!</option>
+        <option value="INSANE">WNI!</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- Main Game Section -->
+  <main>
+    <!-- Score Bar -->
+    <div class="score-bar">
+      <div class="score-box">
+        <span class="score-label">Skor</span>
+        <span id="scoreDisplay" class="score-value cyan-text">0000</span>
+      </div>
+      <div class="score-box" style="align-items: center;">
+        <span class="score-label">Level</span>
+        <span id="levelDisplay" class="score-value" style="color:#f8c65a; text-shadow:0 0 14px rgba(248,198,90,.7);">1</span>
+      </div>
+      <div class="score-box" style="align-items: flex-end;">
+        <span class="score-label">Rekor Tertinggi</span>
+        <span id="highScoreDisplay" class="score-value pink-text">0000</span>
+      </div>
+    </div>
+
+    <!-- Canvas and Overlay Area -->
+    <div class="canvas-wrapper">
+      <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+      <!-- Overlay: Start Screen -->
+      <div id="startOverlay" class="overlay">
+        <svg class="overlay-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ba6cff" stroke-width="2" aria-hidden="true">
+          <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+          <path d="M6 12h4m-2-2v4m10-2h.01m-3 0h.01"></path>
+        </svg>
+        <h2 class="cyan-text">SIAP BERMAIN?</h2>
+        <p>Gunakan Panah / WASD di keyboard atau D-Pad layar untuk bergerak.</p>
+        <button id="startButton" class="btn-primary" type="button">MULAI GAME</button>
+      </div>
+
+      <!-- Overlay: Pause Screen -->
+      <div id="pauseOverlay" class="overlay hidden">
+        <h2>GAME DIPAUS</h2>
+        <p>Tekan [Spasi] atau tombol di bawah untuk melanjutkan.</p>
+        <button id="resumeButton" class="btn-primary" type="button">LANJUTKAN</button>
+      </div>
+
+      <!-- Overlay: Game Over Screen -->
+      <div id="gameOverOverlay" class="overlay hidden">
+        <h2 class="pink-text">GAME OVER</h2>
+        <p id="gameOverReason">Kamu menabrak rintangan!</p>
+
+        <div class="final-score-card">
+          <div class="final-score-row">
+            <span>Skor Akhir:</span>
+            <span id="finalScore" class="cyan-text" style="font-weight: bold;">0</span>
+          </div>
+          <div class="final-score-row">
+            <span>Rekor Terbaik:</span>
+            <span id="finalHighScore" class="pink-text" style="font-weight: bold;">0</span>
+          </div>
+        </div>
+
+        <button id="restartButton" class="btn-primary" type="button">COBA LAGI</button>
+      </div>
+    </div>
+
+    <!-- Action Control Bar -->
+    <div class="action-bar">
+      <button id="pauseBtn" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="6" y="4" width="4" height="16"></rect>
+          <rect x="14" y="4" width="4" height="16"></rect>
+        </svg>
+        Pause <span>(Spasi)</span>
+      </button>
+      <div class="instructions">
+        Arah: <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> atau <span class="kbd">▲</span><span class="kbd">▼</span><span class="kbd">◀</span><span class="kbd">▶</span>
+      </div>
+    </div>
+
+    <!-- Mobile Touch D-Pad -->
+    <div class="dpad-container" aria-label="Kontrol arah">
+      <div></div>
+      <button id="btnUp" class="dpad-btn" type="button" aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8l-6 6h12z"/></svg></button>
+      <div></div>
+      <button id="btnLeft" class="dpad-btn" type="button" aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12l6-6v12z"/></svg></button>
+      <div class="dpad-btn dpad-center" aria-hidden="true"></div>
+      <button id="btnRight" class="dpad-btn" type="button" aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 12l-6-6v12z"/></svg></button>
+      <div></div>
+      <button id="btnDown" class="dpad-btn" type="button" aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16l6-6H6z"/></svg></button>
+      <div></div>
+    </div>
+  </main>
+
+  <footer>Pure Vanilla HTML5 &amp; Native Web Audio API</footer>
+  <script src="script.js" defer></script>
+</body>
+</html>

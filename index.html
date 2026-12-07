@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arsip 10 Tugas Web — Fachry Gribaldi</title>
+  <meta name="description" content="Katalog arsip 10 tugas pemrograman web oleh Fachry Gribaldi (NIM 2390343041), Kelas RJ23D, Teknologi Rekayasa Multimedia, Polimedia Kreatif Jakarta.">
+
+  <!-- Preconnect Google Fonts untuk performa Lighthouse -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Tipografi editorial: Fraunces (display & serif) + IBM Plex Mono (metadata & UI) -->
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Tautan lompat langsung ke konten untuk navigasi keyboard -->
+  <a class="skip-link" href="#katalog">Langsung ke daftar tugas</a>
+
+  <!-- =========================================================
+       MASTHEAD / COLOPHON IDENTITAS PEMILIK
+       EDIT: Ubah teks di bawah jika identitas atau kelas berubah
+       ========================================================= -->
+  <header class="masthead" role="banner">
+    <div class="container masthead__inner">
+      <div class="masthead__brand">
+        <span class="masthead__dot" aria-hidden="true"></span>
+        <span class="masthead__name">Fachry Gribaldi</span>
+      </div>
+      <dl class="masthead__meta" aria-label="Identitas mahasiswa">
+        <div class="masthead__meta-item">
+          <dt>NIM</dt>
+          <dd>2390343041</dd>
+        </div>
+        <div class="masthead__meta-item">
+          <dt>KELAS</dt>
+          <dd>RJ23D</dd>
+        </div>
+        <div class="masthead__meta-item masthead__meta-item--wide">
+          <dt>PRODI</dt>
+          <dd>Teknologi Rekayasa Multimedia — Polimedia Kreatif Jakarta</dd>
+        </div>
+      </dl>
+    </div>
+  </header>
+
+  <main id="konten-utama">
+    <!-- =======================================================
+         HERO EDITORIAL
+         ======================================================= -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero__grid">
+        <div class="hero__headline-wrap">
+          <p class="hero__kicker">KATALOG ARSIP WEB / EDISI 01–10</p>
+          <h1 id="hero-title" class="hero__title">
+            Sepuluh Eksperimen<br>
+            <em>Coding Website.</em>
+          </h1>
+        </div>
+
+        <aside class="hero__aside">
+          <p class="hero__lead">
+            Kumpulan sepuluh tugas praktik web dari formulir input, pemindai, pemutar audio, hingga gim berbasis peramban.
+          </p>
+          <dl class="hero__index-summary">
+            <div>
+              <dt>TOTAL KARYA</dt>
+              <dd id="total-karya">10</dd>
+            </div>
+            <div>
+              <dt>FORMAT</dt>
+              <dd>Web Interaktif</dd>
+            </div>
+            <div>
+              <dt>STATUS</dt>
+              <dd>Siap Dibuka</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         BILAH FILTER & URUTAN (INDEKS TEKNOLOGI)
+         Tombol filter dibuat otomatis oleh script.js dari data
+         ======================================================= -->
+    <section class="toolbar" aria-label="Filter dan urutan tugas">
+      <div class="container toolbar__inner">
+        <div class="toolbar__filters" role="group" aria-label="Filter berdasarkan teknologi" id="filter-bar">
+          <!-- Diisi otomatis oleh script.js -->
+        </div>
+
+        <div class="toolbar__controls">
+          <p class="toolbar__count" id="result-count" aria-live="polite">
+            Menampilkan 10 dari 10 karya
+          </p>
+          <button
+            type="button"
+            class="sort-btn"
+            id="sort-toggle"
+            aria-pressed="false"
+            title="Balik urutan nomor tugas"
+          >
+            Urutan: <span id="sort-label">01 → 10</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         GALERI / KATALOG 10 TUGAS
+         Semua item dirender otomatis dari array TUGAS_DATA di script.js
+         ======================================================= -->
+    <section id="katalog" class="catalog" aria-label="Daftar 10 tugas website">
+      <div class="container">
+        <div class="catalog__grid" id="catalog-grid">
+          <!-- Diisi otomatis oleh script.js -->
+        </div>
+        <noscript>
+          <p class="noscript-msg">
+            Aktifkan JavaScript di peramban untuk menampilkan katalog 10 tugas website.
+          </p>
+        </noscript>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       FOOTER / COLOPHON PENUTUP
+       ========================================================= -->
+  <footer class="colophon" role="contentinfo">
+    <div class="container colophon__inner">
+      <p class="colophon__identity">
+        <strong>Fachry Gribaldi</strong> · 2390343041 · RJ23D
+      </p>
+      <p class="colophon__note">
+        Teknologi Rekayasa Multimedia, Politeknik Negeri Media Kreatif Jakarta
+      </p>
+      <a href="#konten-utama" class="colophon__top">Kembali ke atas ↑</a>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

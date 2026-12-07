@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171018">
+<title>GRICHESS | Catur</title>
+<style>
+:root {
+    --bg: #171018;
+    --panel: rgba(43, 30, 49, .9);
+    --panel2: #302237;
+    --line: rgba(255, 232, 207, .18);
+    --text: #fff5e7;
+    --muted: #bcaab7;
+    --cyan: #f5bc63;
+    --purple: #b982d1;
+    --green: #99d39a;
+    --pink: #e88a92;
+    --light: #f5e2bf;
+    --dark: #856477;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 28px 16px;
+    color: var(--text);
+    background:
+        radial-gradient(ellipse at 8% 0%, rgba(168, 81, 110, .3), transparent 42%),
+        radial-gradient(ellipse at 100% 75%, rgba(240, 171, 88, .18), transparent 38%),
+        var(--bg);
+    font-family: Aptos, "Segoe UI", system-ui, sans-serif;
+}
+button, select {
+    font: inherit;
+}
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+.app {
+    max-width: 1120px;
+    margin: auto;
+}
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+.brand-icon {
+    display: grid;
+    place-items: center;
+    width: 53px;
+    height: 53px;
+    border: 1px solid rgba(66, 232, 245, .45);
+    border-radius: 17px;
+    background: linear-gradient(145deg, #7c4c68, #34213d);
+    box-shadow: 0 0 25px rgba(245, 188, 99, .16);
+    font-size: 29px;
+}
+.brand h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(23px, 4vw, 32px);
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+.brand h1 span {
+    color: var(--cyan);
+}
+.brand p {
+    margin: 5px 0 0;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+}
+.live {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    background: rgba(19, 28, 49, .7);
+    color: #a5f3d0;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+.dot {
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--green);
+}
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(285px, .85fr);
+    gap: 23px;
+    align-items: start;
+}
+.panel {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 23px;
+    background: var(--panel);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+    backdrop-filter: blur(18px);
+}
+.board-panel {
+    padding: clamp(12px, 2.5vw, 24px);
+}
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+.section-title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+.eyebrow {
+    margin: 5px 0 0;
+    font-size: 11px;
+    color: var(--muted);
+}
+.badge {
+    padding: 7px 10px;
+    border: 1px solid rgba(66, 232, 245, .22);
+    border-radius: 8px;
+    color: var(--cyan);
+    background: rgba(66, 232, 245, .07);
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.player {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    margin: 0 0 13px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .025);
+    transition: border-color .2s;
+}
+.player.active {
+    border-color: rgba(66, 232, 245, .65);
+    background: rgba(66, 232, 245, .07);
+    box-shadow: inset 3px 0 var(--cyan);
+}
+.avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    background: #263650;
+    font-size: 25px;
+}
+.avatar.white {
+    background: linear-gradient(135deg, #fff, #b7c9e3);
+    color: #17223b;
+}
+.avatar.black {
+    background: linear-gradient(135deg, #3b4260, #171d32);
+    color: white;
+}
+.player-info {
+    flex: 1;
+    min-width: 0;
+}
+.player-name {
+    font-size: 13px;
+    font-weight: 800;
+}
+.player-sub {
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--muted);
+}
+.turn-indicator {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--muted);
+}
+.player.active .turn-indicator {
+    color: var(--cyan);
+}
+#board {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 4px solid #67485f;
+    border-radius: 8px;
+    box-shadow:
+        0 0 0 1px rgba(66, 232, 245, .25),
+        0 0 35px rgba(66, 232, 245, .09);
+    user-select: none;
+    touch-action: manipulation;
+}
+.sq {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    cursor: pointer;
+    overflow: hidden;
+    font-size: clamp(23px, 5.7vw, 61px);
+    line-height: 1;
+    transition: filter .12s;
+}
+.sq.l {
+    background: var(--light);
+}
+.sq.d {
+    background: var(--dark);
+}
+.sq:hover {
+    filter: brightness(1.12);
+}
+.sq.last::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(245, 188, 99, .35);
+    pointer-events: none;
+}
+.sq.sel {
+    box-shadow: inset 0 0 0 4px var(--cyan);
+    background-image: linear-gradient(rgba(66, 232, 245, .35), rgba(66, 232, 245, .35));
+    z-index: 1;
+}
+.sq.chk {
+    background-image: radial-gradient(circle, #ff254e 0%, rgba(255, 37, 78, .2) 65%);
+    box-shadow: inset 0 0 0 3px #ff4268;
+}
+.sq.hint::after {
+    content: "";
+    position: absolute;
+    width: 25%;
+    height: 25%;
+    border-radius: 50%;
+    background: rgba(14, 32, 54, .52);
+    box-shadow: 0 0 8px rgba(14, 32, 54, .15);
+}
+.sq.hint.cap::after {
+    width: 85%;
+    height: 85%;
+    border: 4px solid rgba(255, 89, 135, .8);
+    background: transparent;
+    box-shadow: 0 0 9px rgba(255, 89, 135, .3);
+}
+.pq {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    transition: transform .15s;
+}
+.sq:hover .pq {
+    transform: scale(1.06);
+}
+/* BIDAK PUTIH */
+.pw {
+    color: #ffffff;
+    -webkit-text-stroke: 0;
+    text-shadow:
+        0 1px 1px rgba(0, 0, 0, 0.65),
+        0 0 3px rgba(255, 255, 255, 0.5);
+}
+/* BIDAK HITAM */
+.pb {
+    color: #111827;
+    -webkit-text-stroke: 0;
+    text-shadow:
+        0 1px 1px rgba(255, 255, 255, 0.35);
+}
+/* Pastikan SVG pion mengikuti warna tim */
+.pw svg {
+    fill: #ffffff;
+    stroke: #26364d;
+}
+.pb svg {
+    fill: #111827;
+    stroke: #111827;
+}
+.co {
+    position: absolute;
+    z-index: 2;
+    font-family: Arial, sans-serif;
+    font-size: clamp(8px, 1.3vw, 11px);
+    font-weight: 900;
+    opacity: .65;
+    pointer-events: none;
+}
+.co.r {
+    top: 3px;
+    left: 4px;
+}
+.co.f {
+    bottom: 2px;
+    right: 4px;
+}
+.l .co {
+    color: #263c5c;
+}
+.d .co {
+    color: #f4f8ff;
+}
+.board-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 15px;
+    color: var(--muted);
+    font-size: 11px;
+}
+.board-footer strong {
+    color: var(--cyan);
+}
+.right-col {
+    display: grid;
+    gap: 16px;
+}
+.field-label {
+    display: block;
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .8px;
+}
+select {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    outline: none;
+    background: #2a1c31;
+    color: var(--text);
+    cursor: pointer;
+}
+select:focus-visible, button:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 3px;
+}
+.settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+.status-box {
+    padding: 15px;
+    border: 1px solid rgba(66, 232, 245, .22);
+    border-radius: 15px;
+    background: linear-gradient(135deg, rgba(66, 232, 245, .08), rgba(167, 139, 250, .07));
+}
+.status-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 10px;
+    font-weight: 900;
+    color: var(--cyan);
+    letter-spacing: 1px;
+}
+.status-icon {
+    font-size: 17px;
+}
+#status {
+    min-height: 22px;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.status-desc {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+.btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+}
+.btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 43px;
+    padding: 10px 9px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: #3a2943;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .15s, border-color .15s;
+}
+.btn:hover {
+    transform: translateY(-2px);
+    border-color: rgba(66, 232, 245, .55);
+    background: #513650;
+}
+.btn:active {
+    transform: scale(.97);
+}
+.btn.primary {
+    grid-column: 1 / -1;
+    border: 1px solid #eab15d;
+    background: linear-gradient(110deg, #c46f50, #86529d);
+    box-shadow: 0 5px 22px rgba(226, 151, 93, .22);
+    color: white;
+}
+.btn.primary:hover {
+    background: linear-gradient(110deg, #d8835f, #9f65b7);
+}
+.btn.danger:hover {
+    border-color: rgba(255, 111, 189, .6);
+}
+.moves-box {
+    min-height: 130px;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(5, 10, 24, .35);
+}
+.moves-empty {
+    display: grid;
+    place-items: center;
+    min-height: 100px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.8;
+}
+.move-row {
+    display: grid;
+    grid-template-columns: 32px 1fr 1fr;
+    gap: 7px;
+    padding: 9px 5px;
+    border-bottom: 1px solid rgba(148, 163, 184, .1);
+    font-size: 12px;
+}
+.move-row:last-child {
+    border-bottom: 0;
+}
+.move-no {
+    color: var(--muted);
+}
+.move-val {
+    font-weight: 800;
+    color: var(--text);
+}
+.move-row.latest {
+    border-radius: 6px;
+    background: rgba(66, 232, 245, .08);
+}
+.move-row.latest .move-val {
+    color: var(--cyan);
+}
+.tips {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+.tips span {
+    font-size: 18px;
+}
+.tips strong {
+    color: var(--text);
+}
+.footer {
+    padding: 25px 0 0;
+    text-align: center;
+    color: #61708b;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(3, 6, 17, .78);
+    backdrop-filter: blur(10px);
+}
+.modal.on {
+    display: flex;
+}
+.modal-card {
+    width: min(100%, 370px);
+    padding: 25px;
+    border: 1px solid rgba(66, 232, 245, .35);
+    border-radius: 22px;
+    background: #2a1c31;
+    box-shadow: 0 20px 70px #0008;
+    text-align: center;
+}
+.modal-card h2 {
+    margin: 0 0 7px;
+    font-size: 21px;
+}
+.modal-card p {
+    margin: 0 0 20px;
+    color: var(--muted);
+    font-size: 12px;
+}
+.promo-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+.promo-buttons button {
+    padding: 8px 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #1c2944;
+    color: var(--text);
+    font-size: 37px;
+    cursor: pointer;
+}
+.promo-buttons button:hover {
+    border-color: var(--cyan);
+    background: #263c5e;
+}
+@media (min-width: 1100px) {
+    .sq {
+        font-size: 61px;
+    }
+}
+@media (max-width: 760px) {
+    body {
+        padding: 17px 10px;
+    }
+    .header {
+        margin-bottom: 17px;
+    }
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+    }
+    .board-panel {
+        padding: 12px;
+    }
+    .panel {
+        border-radius: 17px;
+    }
+    .right-col {
+        grid-template-columns: 1fr;
+    }
+    .sq {
+        font-size: min(10.5vw, 52px);
+    }
+    .player {
+        padding: 9px 11px;
+    }
+    .avatar {
+        width: 37px;
+        height: 37px;
+    }
+}
+@media (max-width: 380px) {
+    body {
+        padding: 12px 7px;
+    }
+    .brand-icon {
+        width: 43px;
+        height: 43px;
+        border-radius: 13px;
+    }
+    .brand p {
+        font-size: 9px;
+        letter-spacing: 1px;
+    }
+    .live {
+        padding: 7px 9px;
+        font-size: 9px;
+    }
+    .board-panel {
+        padding: 8px;
+    }
+    .sq {
+        font-size: 9.8vw;
+    }
+    .settings-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+        animation: none !important;
+    }
+}
+</style>
+</head>
+<body>
+<div class="app">
+    <header class="header">
+        <div class="brand">
+            <div class="brand-icon">♞</div>
+            <div>
+                <h1>GRICHESS</h1>
+                <p>TAKTIK · TENANG · MENANG</p>
+            </div>
+        </div>
+        <div class="live"><span class="dot"></span> SIAP BERMAIN</div>
+    </header>
+    <main class="layout">
+        <section class="panel board-panel">
+            <div class="section-head">
+                <div>
+                    <h2 class="section-title">RUANG STRATEGI</h2>
+                    <p class="eyebrow">Pilih bidak dan susun langkahmu.</p>
+                </div>
+                <span class="badge">8 × 8 BOARD</span>
+            </div>
+            <div class="player" id="playerBlack">
+                <div class="avatar black">♚</div>
+                <div class="player-info">
+                    <div class="player-name" id="blackName">Komputer</div>
+                    <div class="player-sub">Sisi hitam</div>
+                </div>
+                <span class="turn-indicator" id="blackTurn">MENUNGGU</span>
+            </div>
+            <div id="board" role="group" aria-label="Papan catur"></div>
+            <div class="board-footer">
+                <span>✦ <strong>RJ23D ARENA</strong></span>
+                <span id="moveCount">0 langkah</span>
+            </div>
+            <div class="player" id="playerWhite" style="margin:13px 0 0">
+                <div class="avatar white">♔</div>
+                <div class="player-info">
+                    <div class="player-name" id="whiteName">Kamu</div>
+                    <div class="player-sub">Sisi putih</div>
+                </div>
+                <span class="turn-indicator" id="whiteTurn">GILIRANMU</span>
+            </div>
+        </section>
+        <aside class="right-col">
+            <section class="panel">
+                <div class="section-head">
+                    <div>
+                        <h2 class="section-title">KONTROL PERMAINAN</h2>
+                        <p class="eyebrow">Atur pertandinganmu.</p>
+                    </div>
+                    <span style="font-size:22px">⚙</span>
+                </div>
+                <div class="settings-grid">
+                    <div>
+                        <label class="field-label" for="mode">MODE BERMAIN</label>
+                        <select id="mode">
+                            <option value="w">Lawan komputer</option>
+                            <option value="b">Kamu hitam</option>
+                            <option value="2">2 pemain lokal</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="lvl">KESULITAN AI</label>
+                        <select id="lvl">
+                            <option value="1">Mudah</option>
+                            <option value="2" selected>Sedang</option>
+                            <option value="3">Sulit</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="height:17px"></div>
+                <div class="status-box">
+                    <div class="status-top">
+                        <span class="status-icon">◉</span>
+                        STATUS PERTANDINGAN
+                    </div>
+                    <div id="status" aria-live="polite">Menyiapkan papan...</div>
+                    <div class="status-desc" id="statusDesc">Pertandingan siap dimulai.</div>
+                </div>
+                <div style="height:16px"></div>
+                <div class="btn-grid">
+                    <button class="btn primary" id="new">✦ &nbsp; Permainan Baru</button>
+                    <button class="btn" id="undo">↶ &nbsp; Batalkan</button>
+                    <button class="btn" id="flip">⟳ &nbsp; Putar Papan</button>
+                </div>
+            </section>
+            <section class="panel">
+                <div class="section-head">
+                    <div>
+                        <h2 class="section-title">RIWAYAT LANGKAH</h2>
+                        <p class="eyebrow">Pantau setiap pergerakan.</p>
+                    </div>
+                    <span class="badge" id="historyCount">0 MOVE</span>
+                </div>
+                <div class="moves-box" id="moves">
+                    <div class="moves-empty">♟<br>Belum ada langkah.<br>Mulai permainan untuk mencatat strategi.</div>
+                </div>
+            </section>
+            <section class="panel">
+                <h2 class="section-title" style="margin-bottom:13px">PANDUAN CEPAT</h2>
+                <div class="tips">
+                    <span>💡</span>
+                    <div>
+                        <strong>Bagaimana cara bermain?</strong><br>
+                        Klik bidak yang ingin digerakkan. Petak tujuan akan ditandai. Klik petak tujuan untuk menjalankan langkah.
+                    </div>
+                </div>
+                <div style="height:9px"></div>
+                <div class="tips">
+                    <span>🎯</span>
+                    <div>
+                        <strong>Susun strategi.</strong><br>
+                        Lindungi raja, manfaatkan bidak lawan yang bisa dimakan, dan raih skakmat untuk menang.
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </main>
+    <footer class="footer">GRICHESS · RENCANAKAN · JALANKAN · MENANG</footer>
+</div>
+<div class="modal" id="promo" role="dialog" aria-modal="true" aria-labelledby="promoTitle">
+    <div class="modal-card">
+        <h2 id="promoTitle">♛ Promosi Bidak</h2>
+        <p>Pilih bidak baru untuk pionmu.</p>
+        <div id="pbtns" class="promo-buttons"></div>
+    </div>
+</div>
+<script>
+"use strict";
+const G = {P:'♟',N:'♞',B:'♝',R:'♜',Q:'♛',K:'♚'};
+const V = {p:100,n:320,b:330,r:500,q:900,k:0};
+const KN = [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+const ORTH = [[1,0],[-1,0],[0,1],[0,-1]];
+const DIA = [[1,1],[1,-1],[-1,1],[-1,-1]];
+const KG = ORTH.concat(DIA);
+const isW = p => !!p && p === p.toUpperCase();
+const nm = i => 'abcdefgh'[i & 7] + (8 - (i >> 3));
+const PAWN = '<svg viewBox="0 0 45 45" width=".82em" height=".82em" style="display:block"><path stroke-width="1.6" stroke-linecap="round" d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z"/></svg>';
+const glyph = p => p.toUpperCase() === 'P'
+    ? PAWN
+    : G[p.toUpperCase()] + '\uFE0E';
+function init() {
+    const b = [...'rnbqkbnr'].concat(
+        Array(8).fill('p'),
+        Array(32).fill(''),
+        Array(8).fill('P'),
+        [...'RNBQKBNR']
+    );
+    return {
+        b,
+        turn: 'w',
+        castle: {K:1,Q:1,k:1,q:1},
+        ep: -1,
+        half: 0
+    };
+}
+function attacked(b, sq, byW) {
+    if (sq < 0 || sq >= 64) return false;
+    const r = sq >> 3, c = sq & 7;
+    const at = (rr,cc) =>
+        rr >= 0 && rr < 8 && cc >= 0 && cc < 8
+            ? b[rr * 8 + cc] : '';
+    const pr = byW ? r + 1 : r - 1;
+    const P = byW ? 'P' : 'p';
+    if (at(pr,c-1) === P || at(pr,c+1) === P) return true;
+    const N = byW ? 'N' : 'n';
+    const K = byW ? 'K' : 'k';
+    for (const [dr,dc] of KN) {
+        if (at(r+dr,c+dc) === N) return true;
+    }
+    for (const [dr,dc] of KG) {
+        if (at(r+dr,c+dc) === K) return true;
+    }
+    const R = byW ? 'R' : 'r';
+    const B = byW ? 'B' : 'b';
+    const Q = byW ? 'Q' : 'q';
+    for (const [dirs,X] of [[ORTH,R],[DIA,B],[KG,Q]]) {
+        for (const [dr,dc] of dirs) {
+            let rr = r + dr, cc = c + dc;
+            while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) {
+                const p = b[rr*8+cc];
+                if (p) {
+                    if (p === Q || p === X) return true;
+                    break;
+                }
+                rr += dr;
+                cc += dc;
+            }
+        }
+    }
+    return false;
+}
+function pseudo(s) {
+    const b = s.b, w = s.turn === 'w', out = [];
+    for (let f=0; f<64; f++) {
+        const p = b[f];
+        if (!p || isW(p) !== w) continue;
+        const r = f >> 3, c = f & 7, t = p.toLowerCase();
+        if (t === 'p') {
+            const d = w ? -1 : 1, pr = r + d;
+            if (pr < 0 || pr > 7) continue;
+            const push = (to,ep) => {
+                if (pr === (w ? 0 : 7)) {
+                    for (const q of 'qrbn') out.push({f,t:to,p:q});
+                } else {
+                    out.push({f,t:to,ep});
+                }
+            };
+            if (!b[pr*8+c]) {
+                push(pr*8+c);
+                if (r === (w ? 6 : 1) && !b[(r+2*d)*8+c]) {
+                    out.push({f,t:(r+2*d)*8+c});
+                }
+            }
+            for (const dc of [-1,1]) {
+                const cc = c+dc;
+                if (cc < 0 || cc > 7) continue;
+                const to = pr*8+cc;
+                if (b[to] && isW(b[to]) !== w) {
+                    push(to);
+                } else if (to === s.ep) {
+                    push(to,1);
+                }
+            }
+        } else if (t === 'n' || t === 'k') {
+            for (const [dr,dc] of (t === 'n' ? KN : KG)) {
+                const rr = r+dr, cc = c+dc;
+                if (rr < 0 || rr > 7 || cc < 0 || cc > 7) continue;
+                const q = b[rr*8+cc];
+                if (!q || isW(q) !== w) out.push({f,t:rr*8+cc});
+            }
+            if (t === 'k' && f === (w ? 60 : 4)) {
+                const [ks,qs] = w ? ['K','Q'] : ['k','q'];
+                const a = i => attacked(b,i,!w);
+                if (
+                    s.castle[ks] && b[f+1] === '' &&
+                    b[f+2] === '' && b[f+3] === '' &&
+                    !a(f) && !a(f+1) && !a(f+2) &&
+                    b[f+3] === ''
+                ) {
+                    if (b[f+3] && b[f+3].toLowerCase() === 'r') {
+                        out.push({f,t:f+2,cs:1});
+                    }
+                }
+                if (
+                    s.castle[qs] && b[f-1] === '' &&
+                    b[f-2] === '' && b[f-3] === '' &&
+                    !a(f) && !a(f-1) && !a(f-2)
+                ) {
+                    const rookSquare = w ? 56 : 0;
+                    if (b[rookSquare] === (w ? 'R' : 'r')) {
+                        out.push({f,t:f-2,cs:1});
+                    }
+                }
+            }
+        } else {
+            const dirs = t === 'r' ? ORTH : t === 'b' ? DIA : KG;
+            for (const [dr,dc] of dirs) {
+                let rr = r+dr, cc = c+dc;
+                while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) {
+                    const q = b[rr*8+cc];
+                    if (!q) {
+                        out.push({f,t:rr*8+cc});
+                    } else {
+                        if (isW(q) !== w) out.push({f,t:rr*8+cc});
+                        break;
+                    }
+                    rr += dr;
+                    cc += dc;
+                }
+            }
+        }
+    }
+    return out;
+}
+function apply(s,m) {
+    const b = s.b.slice(), w = s.turn === 'w';
+    const p = b[m.f], cap = b[m.t];
+    b[m.t] = m.p ? (w ? m.p.toUpperCase() : m.p) : p;
+    b[m.f] = '';
+    if (m.ep) b[m.t+(w ? 8 : -8)] = '';
+    if (m.cs) {
+        const [a,z] = m.t === 62 ? [63,61]
+            : m.t === 58 ? [56,59]
+            : m.t === 6 ? [7,5] : [0,3];
+        b[z] = b[a];
+        b[a] = '';
+    }
+    const c = {...s.castle};
+    if (p === 'K') { c.K=0; c.Q=0; }
+    if (p === 'k') { c.k=0; c.q=0; }
+    for (const i of [m.f,m.t]) {
+        if (i===63) c.K=0;
+        if (i===56) c.Q=0;
+        if (i===7) c.k=0;
+        if (i===0) c.q=0;
+    }
+    const pawn = p.toLowerCase() === 'p';
+    return {
+        b,
+        turn: w ? 'b' : 'w',
+        castle: c,
+        ep: pawn && Math.abs(m.t-m.f) === 16 ? (m.f+m.t)/2 : -1,
+        half: (cap || pawn) ? 0 : s.half+1
+    };
+}
+function legal(s) {
+    const w = s.turn === 'w';
+    return pseudo(s).filter(m => {
+        const n = apply(s,m);
+        const king = n.b.indexOf(w ? 'K' : 'k');
+        return king !== -1 && !attacked(n.b,king,!w);
+    });
+}
+function inCheck(s) {
+    const w = s.turn === 'w';
+    const king = s.b.indexOf(w ? 'K' : 'k');
+    return king !== -1 && attacked(s.b,king,!w);
+}
+function evalS(s) {
+    let v = 0;
+    for (let i=0; i<64; i++) {
+        const p = s.b[i];
+        if (!p) continue;
+        const w = isW(p), t = p.toLowerCase();
+        const r = i >> 3, c = i & 7;
+        const cen = 14-Math.abs(2*r-7)-Math.abs(2*c-7);
+        let x = V[t];
+        if (t === 'n' || t === 'b') x += cen*3;
+        if (t === 'p') x += cen*1.5+(w ? 6-r : r-1)*5;
+        v += w ? x : -x;
+    }
+    return v;
+}
+function order(s,ms) {
+    const sc = m =>
+        (s.b[m.t] ? V[s.b[m.t].toLowerCase()]*10-V[s.b[m.f].toLowerCase()]/10 : 0)
+        + (m.p ? 500 : 0);
+    return ms.sort((a,b) => sc(b)-sc(a));
+}
+function nega(s,d,a,b) {
+    const ms = legal(s);
+    if (!ms.length) return inCheck(s) ? -99999-d : 0;
+    if (d===0) return (s.turn==='w' ? 1 : -1)*evalS(s);
+    for (const m of order(s,ms)) {
+        const v = -nega(apply(s,m),d-1,-b,-a);
+        if (v>=b) return b;
+        if (v>a) a=v;
+    }
+    return a;
+}
+const LV = {
+    1:{d:1,n:80},
+    2:{d:2,n:10},
+    3:{d:3,n:3}
+};
+function best(s,L) {
+    let bv = -Infinity, bm = null;
+    for (const m of order(s,legal(s))) {
+        const v = -nega(apply(s,m),L.d-1,-1e9,1e9)+Math.random()*L.n;
+        if (v>bv) {
+            bv=v;
+            bm=m;
+        }
+    }
+    return bm;
+}
+let H = [{s:init()}];
+let sel = -1, flipped = false, busy = false, over = false;
+let gen = 0, pending = null;
+const $ = id => document.getElementById(id);
+const cur = () => H[H.length-1].s;
+const human = () => $('mode').value === '2' ? null : $('mode').value;
+const humanTurn = () => {
+    const h = human();
+    return h === null || cur().turn === h;
+};
+function render() {
+    const s = cur(), l = legal(s), chk = inCheck(s), w = s.turn === 'w';
+    const tg = new Set(l.filter(m => m.f===sel).map(m => m.t));
+    const lm = H[H.length-1].m;
+    const ksq = chk ? s.b.indexOf(w ? 'K' : 'k') : -1;
+    let h = '';
+    for (let k=0; k<64; k++) {
+        const i = flipped ? 63-k : k;
+        const r = i >> 3, c = i & 7, p = s.b[i];
+        let cls = 'sq '+((r+c)%2 ? 'd' : 'l');
+        if (i===sel) cls += ' sel';
+        if (lm && (i===lm.f || i===lm.t)) cls += ' last';
+        if (tg.has(i)) {
+            cls += (p || (i===s.ep && sel>=0 && s.b[sel].toLowerCase()==='p'))
+                ? ' hint cap' : ' hint';
+        }
+        if (i===ksq) cls += ' chk';
+        h += '<div class="'+cls+'" data-i="'+i+'" role="button" tabindex="0" aria-label="Petak '+nm(i)+'">'
+            + (k%8===0 ? '<span class="co r">'+(8-r)+'</span>' : '')
+            + (k>=56 ? '<span class="co f">'+('abcdefgh'[c])+'</span>' : '')
+            + (p ? '<span class="pq '+(isW(p)?'pw':'pb')+'">'+glyph(p)+'</span>' : '')
+            + '</div>';
+    }
+    $('board').innerHTML = h;
+    const mode = $('mode').value;
+    $('whiteName').textContent = mode === 'b' ? 'Komputer' : mode === '2' ? 'Pemain Putih' : 'Kamu';
+    $('blackName').textContent = mode === 'w' ? 'Komputer' : mode === '2' ? 'Pemain Hitam' : 'Kamu';
+    $('playerWhite').classList.toggle('active',w && !over);
+    $('playerBlack').classList.toggle('active',!w && !over);
+    $('whiteTurn').textContent = w ? (busy ? 'BERPIKIR...' : 'GILIRAN') : 'MENUNGGU';
+    $('blackTurn').textContent = !w ? (busy ? 'BERPIKIR...' : 'GILIRAN') : 'MENUNGGU';
+    $('moveCount').textContent = (H.length-1)+' langkah';
+    $('historyCount').textContent = (H.length-1)+' MOVE';
+    let t, desc;
+    over = false;
+    if (!l.length) {
+        over = true;
+        t = chk ? 'Skakmat! '+(w?'Hitam':'Putih')+' menang.' : 'Remis (pat).';
+        desc = chk ? 'Raja tidak dapat menyelamatkan diri.' : 'Tidak ada langkah legal, tetapi raja tidak diskak.';
+    } else if (s.half>=100) {
+        over = true;
+        t = 'Remis (aturan 50 langkah).';
+        desc = 'Permainan berakhir berdasarkan aturan langkah.';
+    } else {
+        t = 'Giliran '+(w?'Putih':'Hitam')+(chk?' — SKAK!':'')+(busy?' · Komputer berpikir...':'');
+        desc = chk ? 'Raja sedang terancam. Cari langkah untuk menyelamatkannya.' : 'Pilih bidak untuk melihat langkah yang tersedia.';
+    }
+    $('status').textContent = t;
+    $('statusDesc').textContent = desc;
+    const moves = $('moves');
+    if (H.length <= 1) {
+        moves.innerHTML = '<div class="moves-empty">♟<br>Belum ada langkah.<br>Mulai permainan untuk mencatat strategi.</div>';
+    } else {
+        let html = '';
+        for (let i=1; i<H.length; i+=2) {
+            const whiteMove = H[i].san || nm(H[i].m.f)+'-'+nm(H[i].m.t);
+            const blackMove = H[i+1] ? H[i+1].san || nm(H[i+1].m.f)+'-'+nm(H[i+1].m.t) : '...';
+            const latest = i+1 >= H.length-1;
+            html += '<div class="move-row '+(latest?'latest':'')+'">'
+                + '<span class="move-no">'+Math.ceil(i/2)+'.</span>'
+                + '<span class="move-val">'+whiteMove+'</span>'
+                + '<span class="move-val">'+blackMove+'</span>'
+                + '</div>';
+        }
+        moves.innerHTML = html;
+        moves.scrollTop = moves.scrollHeight;
+    }
+    $('undo').disabled = H.length < 2 || busy;
+    $('undo').style.opacity = $('undo').disabled ? '.5' : '1';
+}
+function doMove(m) {
+    if (!m) return;
+    const s = cur(), p = s.b[m.f], ns = apply(s,m);
+    let san = m.cs
+        ? (m.t>m.f ? 'O-O' : 'O-O-O')
+        : (p.toUpperCase()==='P' ? '' : p.toUpperCase())
+          +nm(m.f)
+          +((s.b[m.t] || m.ep) ? 'x' : '-')
+          +nm(m.t)
+          +(m.p ? '='+m.p.toUpperCase() : '');
+    const has = legal(ns).length>0, ck = inCheck(ns);
+    san += !has && ck ? '#' : ck ? '+' : '';
+    H.push({s:ns,m,san});
+    sel = -1;
+    render();
+    maybeAI();
+}
+function maybeAI() {
+    if (over || humanTurn()) return;
+    busy = true;
+    render();
+    const g = gen;
+    setTimeout(() => {
+        if (g!==gen) return;
+        const m = best(cur(),LV[$('lvl').value]);
+        if (g!==gen) return;
+        busy = false;
+        if (m) doMove(m);
+        else render();
+    },60);
+}
+function click(i) {
+    if (over || busy || !humanTurn()) return;
+    const s = cur();
+    const moves = legal(s);
+    const mv = moves.filter(m => m.f===sel && m.t===i);
+    if (mv.length) {
+        if (mv[0].p) {
+            pending = mv;
+            const w = s.turn==='w';
+            $('pbtns').innerHTML = ['q','r','b','n'].map(q =>
+                '<button type="button" data-q="'+q+'" aria-label="Promosi menjadi '+q+'">'
+                +glyph(w?q.toUpperCase():q)+'</button>'
+            ).join('');
+            $('promo').classList.add('on');
+            return;
+        }
+        doMove(mv[0]);
+        return;
+    }
+    const p = s.b[i];
+    sel = (p && isW(p)===(s.turn==='w')) ? i : -1;
+    render();
+}
+function newGame() {
+    H = [{s:init()}];
+    sel = -1;
+    gen++;
+    busy = false;
+    over = false;
+    pending = null;
+    $('promo').classList.remove('on');
+    flipped = $('mode').value==='b';
+    render();
+    maybeAI();
+}
+$('board').addEventListener('click',e => {
+    const q = e.target.closest('.sq');
+    if (q) click(+q.dataset.i);
+});
+$('board').addEventListener('keydown',e => {
+    const q = e.target.closest('.sq');
+    if (q && (e.key==='Enter' || e.key===' ')) {
+        e.preventDefault();
+        click(+q.dataset.i);
+    }
+});
+$('pbtns').addEventListener('click',e => {
+    const b = e.target.closest('button');
+    if (!b || !pending) return;
+    const m = pending.find(x => x.p===b.dataset.q);
+    pending = null;
+    $('promo').classList.remove('on');
+    if (m) doMove(m);
+});
+$('new').addEventListener('click',newGame);
+$('mode').addEventListener('change',newGame);
+$('lvl').addEventListener('change',newGame);
+$('flip').addEventListener('click',() => {
+    flipped = !flipped;
+    render();
+});
+$('undo').addEventListener('click',() => {
+    if (H.length<2 || busy) return;
+    H.pop();
+    if (human() && H.length>1 && !humanTurn()) H.pop();
+    gen++;
+    busy = false;
+    sel = -1;
+    pending = null;
+    $('promo').classList.remove('on');
+    render();
+    maybeAI();
+});
+$('promo').addEventListener('click',e => {
+    if (e.target === $('promo')) {
+        pending = null;
+        $('promo').classList.remove('on');
+    }
+});
+render();
+</script>
+</body>
+</html>

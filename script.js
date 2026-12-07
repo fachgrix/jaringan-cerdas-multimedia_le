@@ -24,7 +24,7 @@ const DAFTAR_TUGAS = [
     deskripsi:
       "Halaman formulir unggah dan pratinjau foto yang terhubung ke basis data untuk mencatat berkas gambar secara langsung.",
     tag: ["HTML", "CSS", "PHP", "MySQL"],
-    url: "./tugas 1/kirimfoto.php", // EDIT: ganti dengan URL online jika sudah di-deploy terpisah
+    url: "./tugas1 jaringan multimedia/tugas 1/kirimfoto.html", // Versi statis GitHub Pages (asli PHP tetap ada di kirimfoto.php)
     gambar: "", // EDIT: isi misal "assets/thumbs/tugas-01.jpg"
     tanggal: "Okt 2026",
     motif: "camera"
@@ -35,7 +35,7 @@ const DAFTAR_TUGAS = [
     deskripsi:
       "Aplikasi pemindai berbasis peramban untuk membaca kode secara cepat dan menampilkan hasil pindaian di layar.",
     tag: ["HTML", "CSS", "JS", "PHP"],
-    url: "./tugas 2/scanner.php", // EDIT: ganti dengan URL tugas 2
+    url: "./tugas 2 jaringan multimedia/tugas 2/scanner.html", // Versi statis GitHub Pages (asli PHP tetap ada di scanner.php)
     gambar: "", // EDIT: isi misal "assets/thumbs/tugas-02.jpg"
     tanggal: "Okt 2026",
     motif: "scanner"
@@ -57,7 +57,7 @@ const DAFTAR_TUGAS = [
     deskripsi:
       "Alat pengubah teks menjadi suara langsung di peramban dengan pengaturan intonasi dan pilihan bahasa baca.",
     tag: ["HTML", "CSS", "JS", "PHP"],
-    url: "./tugas 4/tts.php", // EDIT: ganti dengan URL tugas 4
+    url: "./tugas 4 jaringan multimedia/tugas 4/tts.html", // Versi statis GitHub Pages (asli PHP tetap ada di tts.php)
     gambar: "", // EDIT: isi misal "assets/thumbs/tugas-04.jpg"
     tanggal: "Okt 2026",
     motif: "speech"
@@ -68,7 +68,7 @@ const DAFTAR_TUGAS = [
     deskripsi:
       "Permainan asah logika dan wawasan multimedia yang dirancang dengan alur ronde singkat dan pencatatan poin.",
     tag: ["HTML", "CSS", "JS", "PHP"],
-    url: "./tugas 5/game.php", // EDIT: ganti dengan URL tugas 5
+    url: "./tugas 5 jaringan multimedia/tugas 5/game.html", // Versi statis GitHub Pages (asli PHP tetap ada di game.php)
     gambar: "", // EDIT: isi misal "assets/thumbs/tugas-05.jpg"
     tanggal: "Nov 2026",
     motif: "logic"
